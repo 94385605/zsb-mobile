@@ -296,7 +296,7 @@
 <script setup>
 import { ref, onMounted, watch, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { showSuccessToast, showFailToast } from 'vant'
+import { showSuccessToast, showToast } from 'vant'
 import { submitEnrollForm } from '@/api/enroll'
 import { useSchoolStore } from '@/store/school'
 import { useFormStore } from '@/store/form'
@@ -485,12 +485,16 @@ watch(
 // 表单提交
 const onSubmit = async (values) => {
   try {
-    await submitEnrollForm(values)
-    formStore.submitForm()
-    showSuccessToast('提交成功')
+    const response = await submitEnrollForm(values)
+    if (response.data.code === 200) {
+      formStore.submitForm()
+      showSuccessToast('提交成功')
+    } else {
+      showToast(response.data.msg)
+    }
   } catch (error) {
     console.error('提交失败:', error)
-    showFailToast('提交失败，请重试')
+    showToast('提交失败，请重试')
   }
 }
 </script>

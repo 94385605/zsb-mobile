@@ -120,7 +120,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { showSuccessToast, showFailToast } from 'vant'
+import { showSuccessToast, showToast } from 'vant'
 import { submitIntentionForm } from '@/api/enroll'
 
 // Mock 数据生成函数
@@ -184,12 +184,17 @@ const onConfirmSchoolType = ({ selectedOptions }) => {
 
 const onSubmit = async (values) => {
   try {
-    await submitIntentionForm(values)
-    // 设置提交状态为已提交
-    isSubmitted.value = true
+    const response = await submitIntentionForm(values)
+
+    if (response.data.code === 200) {
+      // 设置提交状态为已提交
+      isSubmitted.value = true
+    } else {
+      showToast(response.data.msg)
+    }
   } catch (error) {
     console.error('提交失败:', error)
-    showFailToast('提交失败，请检查网络后重试')
+    showToast('提交失败，请检查网络后重试')
   }
 }
 </script>
