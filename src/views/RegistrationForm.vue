@@ -2,11 +2,11 @@
   <div class="form-container">
     <van-nav-bar v-if="!isSubmitted" title="报名表">
       <template #right>
-        <van-button 
+        <van-button
           v-if="isDevelopment"
-          size="small" 
-          type="primary" 
-          @click="fillTestData" 
+          size="small"
+          type="primary"
+          @click="fillTestData"
           plain
         >
           测试数据
@@ -128,8 +128,11 @@
           v-model="formData.targetMajor1"
           name="targetMajor1"
           label="目标专业1"
-          placeholder="请输入目标专业1"
-          :rules="[{ required: true, message: '请输入目标专业1' }]"
+          placeholder="请选择目标专业1"
+          :rules="[{ required: true, message: '请选择目标专业1' }]"
+          readonly
+          is-link
+          @click="openSelection('major', 'targetMajor1')"
         />
 
         <!-- 目标专业2 -->
@@ -137,7 +140,10 @@
           v-model="formData.targetMajor2"
           name="targetMajor2"
           label="目标专业2"
-          placeholder="请输入目标专业2"
+          placeholder="请选择目标专业2"
+          readonly
+          is-link
+          @click="openSelection('major', 'targetMajor2')"
         />
 
         <!-- 目标院校1 -->
@@ -145,8 +151,11 @@
           v-model="formData.targetSchool1"
           name="targetSchool1"
           label="目标院校1"
-          placeholder="请输入目标院校1"
-          :rules="[{ required: true, message: '请输入目标院校1' }]"
+          placeholder="请选择目标院校1"
+          :rules="[{ required: true, message: '请选择目标院校1' }]"
+          readonly
+          is-link
+          @click="openSelection('school', 'targetSchool1')"
         />
 
         <!-- 目标院校2 -->
@@ -154,7 +163,10 @@
           v-model="formData.targetSchool2"
           name="targetSchool2"
           label="目标院校2"
-          placeholder="请输入目标院校2"
+          placeholder="请选择目标院校2"
+          readonly
+          is-link
+          @click="openSelection('school', 'targetSchool2')"
         />
 
         <!-- 监管方式 -->
@@ -282,84 +294,34 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, onMounted, watch, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { showSuccessToast, showFailToast } from 'vant'
 import { submitEnrollForm } from '@/api/enroll'
-import { useRouter } from 'vue-router'
+import { useSchoolStore } from '@/store/school'
+import { useFormStore } from '@/store/form'
 
+// 初始化路由和store
 const router = useRouter()
+const route = useRoute()
+const schoolStore = useSchoolStore()
+const formStore = useFormStore()
 
-// 提交状态
-const isSubmitted = ref(false)
-
-// 检查是否开发环境
-const isDevelopment = import.meta.env.MODE === 'development'
-
-// 填充测试数据
-const fillTestData = () => {
-  formData.value = {
-    name: '张三',
-    gender: 'male',
-    phone: '13800138000',
-    campusPosition: '班长',
-    parentPhone: '13900139000',
-    idNumber: '110101199001011234',
-    className: 'VIP班',
-    classId: 4,
-    counselorName: '李老师',
-    targetMajor1: '计算机科学与技术',
-    targetMajor2: '软件工程',
-    targetSchool1: '清华大学',
-    targetSchool2: '北京大学',
-    supervisionType: '严格',
-    currentSchool: '北京信息科技大学',
-    trainingCategory: '普通类',
-    serviceOptions: '单词打卡,单词默写',
-    admissionTeacher: '王老师',
-    educationalTeacher: '赵老师',
-    status: 'no-enroll',
-    receivables: 20000
-  }
-}
-
-// 表单数据
-const formData = ref({
-  name: '', // 姓名
-  gender: 'male', // 性别
-  phone: '', // 联系电话
-  campusPosition: '', // 校内岗位
-  parentPhone: '', // 家长电话
-  idNumber: '', // 身份证号码
-  classId: null, // 班型ID
-  className: '', // 班型
-  counselorName: '', // 辅导员姓名
-  targetMajor1: '', // 目标专业1
-  targetMajor2: '', // 目标专业2
-  targetSchool1: '', // 目标院校1
-  targetSchool2: '', // 目标院校2
-  supervisionType: '', // 监管方式
-  currentSchool: '', // 现就读院校
-  trainingCategory: '', // 报培专业类别
-  serviceOptions: [], // 服务选项
-  admissionTeacher: '', // 所属招生老师
-  educationalTeacher: '', // 教务老师
-  status: 'no-enroll', // 状态
-  receivables: 0, // 应收费用
+// 使用计算属性获取表单数据
+const formData = computed({
+  get: () => formStore.formData,
+  set: (value) => formStore.updateFormData(value),
 })
 
-// 控制选择器显示/隐藏
-const showClassTypePicker = ref(false)
-const showSupervisionPicker = ref(false)
-const showTrainingCategoryPicker = ref(false)
-const showServiceOptions = ref(false)
+const isSubmitted = computed(() => formStore.isSubmitted)
 
-// 班型选项（实际应从接口获取）
-const classTypeOptions = ref([
-  { text: '基础班', value: 1, price: 5000 },
-  { text: '提高班', value: 2, price: 8000 },
-  { text: '冲刺班', value: 3, price: 12000 },
-  { text: 'VIP班', value: 4, price: 20000 },
-])
+// 班型选项
+const classTypeOptions = [
+  { text: '基础班', value: 1 },
+  { text: '提高班', value: 2 },
+  { text: '冲刺班', value: 3 },
+  { text: 'VIP班', value: 4 },
+]
 
 // 监管方式选项
 const supervisionOptions = [
@@ -375,48 +337,160 @@ const trainingCategoryOptions = [
   { text: '医学类', value: 'medical' },
 ]
 
-// 服务选项
+// 服务选项列表
 const serviceOptionsList = [
   { text: '单词打卡', value: 'word_checkin' },
   { text: '单词默写', value: 'word_dictation' },
   { text: '背诵线下进行', value: 'recitation_offline' },
 ]
 
+// 控制选择器显示/隐藏
+const showClassTypePicker = ref(false)
+const showSupervisionPicker = ref(false)
+const showTrainingCategoryPicker = ref(false)
+const showServiceOptions = ref(false)
+
 // 班型选择确认
-const onConfirmClassType = ({ selectedOptions }) => {
-  formData.value.className = selectedOptions[0].text
-  formData.value.classId = selectedOptions[0].value
-  formData.value.receivables = selectedOptions[0].price || 0
+const onConfirmClassType = ({ selectedValues }) => {
+  const selectedOption = classTypeOptions.find(
+    (option) => option.value === selectedValues[0]
+  )
+  formData.value.className = selectedOption
+    ? selectedOption.text
+    : selectedValues[0]
+  formData.value.classId = selectedValues[0]
   showClassTypePicker.value = false
 }
 
 // 监管方式选择确认
-const onConfirmSupervision = ({ selectedOptions }) => {
-  formData.value.supervisionType = selectedOptions[0].text
+const onConfirmSupervision = ({ selectedValues }) => {
+  // 根据选中的值找到对应的选项
+  const selectedOption = supervisionOptions.find(
+    (option) => option.value === selectedValues[0]
+  )
+  // 使用选项的 text 属性作为显示文本
+  formData.value.supervisionType = selectedOption
+    ? selectedOption.text
+    : selectedValues[0]
+  formData.value.supervisionValue = selectedValues[0] // 存储选中的值
+
   showSupervisionPicker.value = false
 }
 
 // 专业类别选择确认
-const onConfirmMajorType = ({ selectedOptions }) => {
-  formData.value.trainingMajorType = selectedOptions[0].text
-  showMajorTypePicker.value = false
+const onConfirmTrainingCategory = ({ selectedValues }) => {
+  const selectedOption = trainingCategoryOptions.find(
+    (option) => option.value === selectedValues[0]
+  )
+  formData.value.trainingCategory = selectedOption
+    ? selectedOption.text
+    : selectedValues[0]
+  formData.value.trainingCategoryValue = selectedValues[0]
+  showTrainingCategoryPicker.value = false
 }
 
 // 服务选项选择确认
-const onConfirmServiceOptions = ({ selectedOptions }) => {
-  formData.value.serviceOptions = selectedOptions[0].text
+const onConfirmServiceOptions = ({ selectedValues }) => {
+  const selectedOption = serviceOptionsList.find(
+    (option) => option.value === selectedValues[0]
+  )
+  formData.value.serviceOptions = selectedOption
+    ? selectedOption.text
+    : selectedValues[0]
+  formData.value.serviceOptionsValue = selectedValues[0]
   showServiceOptions.value = false
 }
+
+// 打开选择页面
+const openSelection = (type, field) => {
+  console.log('Opening selection:', { type, field })
+
+  router
+    .push({
+      path: '/select',
+      query: {
+        type,
+        field,
+      },
+    })
+    .catch((err) => {
+      console.error('Navigation error:', err)
+    })
+}
+
+// 处理返回的选择结果
+const handleSelectionResult = () => {
+  const { selectedId, selectedName, field } = route.query
+  if (selectedId && selectedName && field) {
+    // 更新显示字段
+    formData.value[field] = selectedName
+
+    // 如果是学校选择，同时更新对应的ID字段
+    if (field === 'targetSchool1') {
+      formData.value.targetSchool1Id = selectedId
+    } else if (field === 'targetSchool2') {
+      formData.value.targetSchool2Id = selectedId
+    }
+
+    // 清除URL参数，避免重复处理
+    const newQuery = { ...route.query }
+    delete newQuery.selectedId
+    delete newQuery.selectedName
+    delete newQuery.field
+    router.replace({ query: newQuery })
+  }
+}
+
+// 组件挂载时检查是否有选择结果
+onMounted(() => {
+  // 重置提交状态
+  formStore.$patch({
+    isSubmitted: false,
+  })
+  handleSelectionResult()
+  // pinia-plugin-persistedstate 会自动从 localStorage 恢复状态
+})
+
+// 监听路由变化，处理从选择页面返回的情况
+watch(
+  () => schoolStore.selectedSchool,
+  (school) => {
+    if (school) {
+      formData.value.targetSchool1 = school.name
+      formData.value.targetSchool1Id = school.school_id
+      schoolStore.clearSelection()
+    }
+  },
+  { immediate: true }
+)
+
+// 保存表单数据到本地存储
+const saveFormData = (data) => {
+  try {
+    localStorage.setItem('formData', JSON.stringify(data))
+  } catch (error) {
+    console.error('保存表单数据失败:', error)
+  }
+}
+
+// 监听表单数据变化并保存
+watch(
+  formData,
+  (newValue) => {
+    saveFormData(newValue)
+  },
+  { deep: true, immediate: true }
+)
 
 // 表单提交
 const onSubmit = async (values) => {
   try {
     await submitEnrollForm(values)
-    // 设置提交状态为已提交
-    isSubmitted.value = true
+    formStore.submitForm()
+    showSuccessToast('提交成功')
   } catch (error) {
     console.error('提交失败:', error)
-    showFailToast('提交失败，请检查网络后重试')
+    showFailToast('提交失败，请重试')
   }
 }
 </script>
@@ -425,12 +499,46 @@ const onSubmit = async (values) => {
 /* 基础样式重置 */
 .form-container {
   padding-top: 46px; /* 导航栏高度 */
+  padding-bottom: 50px;
   min-height: 100vh;
   background-color: #f5f7fa;
   box-sizing: border-box;
   max-width: 600px;
   margin: 0 auto;
   position: relative;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 优化输入框点击区域 */
+:deep(.van-cell) {
+  padding: 12px 16px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+}
+
+:deep(.van-field__control) {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* 增加输入框点击区域 */
+:deep(.van-field__body) {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+/* 优化选择器点击区域 */
+:deep(.van-field__right-icon) {
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+/* 增加表单项之间的间距 */
+:deep(.van-cell-group) {
+  margin-bottom: 12px;
 }
 
 /* 成功提交后的样式 */

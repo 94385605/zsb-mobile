@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
+import { createPinia } from 'pinia'
 import App from './App.vue'
 import Vant from 'vant'
 import 'vant/lib/index.css'
@@ -22,26 +23,42 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/registration'
+      redirect: '/registration',
     },
     {
       path: '/registration',
       name: 'Registration',
-      component: () => import('@/views/RegistrationForm.vue')
+      component: () => import('@/views/RegistrationForm.vue'),
     },
     {
       path: '/intention',
       name: 'Intention',
-      component: () => import('@/views/IntentionForm.vue')
-    }
-  ]
+      component: () => import('@/views/IntentionForm.vue'),
+    },
+    {
+      path: '/select',
+      name: 'Select',
+      component: () => import('@/views/SelectionList.vue'),
+      props: (route) => ({
+        type: route.query.type, // 从查询参数中获取 type
+      }),
+    },
+  ],
 })
+
+// 导入 Pinia 配置
+import pinia from './store'
 
 // 创建Vue实例
 const app = createApp(App)
 
-// 使用Vant和路由
+// 使用Vant
 app.use(Vant)
+
+// 使用Pinia
+app.use(pinia)
+
+// 使用路由
 app.use(router)
 
 // 挂载应用

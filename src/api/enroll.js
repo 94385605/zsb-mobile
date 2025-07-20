@@ -13,7 +13,7 @@ import { API_CONFIG } from '../config'
  */
 
 export const submitEnrollForm = (formData) => {
-  return axios.post(`${API_CONFIG.BASE_URL}${API_CONFIG.API_PREFIX}/enrollForm/addEnrollForm`, formData, {
+  return axios.post(`${API_CONFIG.API_URL}/enrollForm/addEnrollForm`, formData, {
     headers: {
       'Content-Type': 'application/json',
     },
@@ -26,7 +26,7 @@ export const submitEnrollForm = (formData) => {
  * @returns {Promise} - 返回请求的Promise对象
  */
 export const submitIntentionForm = (formData) => {
-  return axios.post(`${API_CONFIG.BASE_URL}${API_CONFIG.API_PREFIX}/intention/addIntention`, formData, {
+  return axios.post(`${API_CONFIG.API_URL}/intention/addIntention`, formData, {
     headers: {
       'Content-Type': 'application/json',
     },

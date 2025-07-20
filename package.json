@@ -11,6 +11,8 @@
   "dependencies": {
     "amfe-flexible": "^2.2.1",
     "axios": "^1.10.0",
+    "pinia": "^3.0.3",
+    "pinia-plugin-persistedstate": "^4.4.1",
     "postcss-pxtorem": "^6.1.0",
     "vant": "^4.8.5",
     "vue": "^3.3.4",
