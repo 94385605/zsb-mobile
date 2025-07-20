@@ -38,7 +38,7 @@
           :title="props.type === 'school' ? item.name : item.bkMajor"
           :label="formatItemLabel(item)"
           @click="selectItem(item)"
-          :class="props.type === 'school' ? 'school-item' : 'major-item'"
+          :class="'school-item'"
         />
       </van-list>
     </van-pull-refresh>
@@ -287,16 +287,6 @@ onMounted(() => {
   --cell-border-color: #f2f3f5;
 }
 
-/* 暗黑模式变量 */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background-color: #1a1a1a;
-    --text-color: #f5f5f5;
-    --cell-background: #2a2a2a;
-    --cell-border-color: #333;
-  }
-}
-
 /* 修复 iOS 微信浏览器背景色问题 */
 :global(html),
 :global(body) {
@@ -388,7 +378,7 @@ onMounted(() => {
   height: calc(100vh - var(--van-nav-bar-height) - 48px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 0 16px;
+  padding: 12px 10px 0;
   background-color: #ffffff;
   /* 修复 iOS 滚动条样式 */
   scrollbar-width: none; /* Firefox */
@@ -415,7 +405,7 @@ onMounted(() => {
 }
 
 .school-item {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   border-radius: 12px;
   overflow: hidden;
   background-color: var(--cell-background);
@@ -473,45 +463,6 @@ onMounted(() => {
   font-size: 14px;
   line-height: 20px;
   color: var(--van-gray-7);
-}
-
-/* 暗黑模式适配 */
-@media (prefers-color-scheme: dark) {
-  .selection-container {
-    background-color: var(--van-gray-9);
-  }
-
-  .search-container {
-    background-color: var(--van-gray-8);
-  }
-
-  .list-container {
-    background-color: var(--van-gray-8);
-  }
-
-  .school-item {
-    background-color: var(--van-gray-8);
-  }
-
-  .school-item:active {
-    background-color: var(--van-gray-7);
-  }
-
-  :deep(.van-cell__title) {
-    color: var(--van-white);
-  }
-
-  :deep(.van-cell__label) {
-    color: var(--van-gray-3);
-  }
-
-  .empty-state-icon {
-    color: var(--van-gray-6);
-  }
-
-  .empty-state-text {
-    color: var(--van-gray-3);
-  }
 }
 
 /* 状态栏适配 */
