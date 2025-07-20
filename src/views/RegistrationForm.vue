@@ -43,8 +43,8 @@
         >
           <template #input>
             <van-radio-group v-model="formData.gender" direction="horizontal">
-              <van-radio name="male">男</van-radio>
-              <van-radio name="female">女</van-radio>
+              <van-radio name="男">男</van-radio>
+              <van-radio name="女">女</van-radio>
             </van-radio-group>
           </template>
         </van-field>
