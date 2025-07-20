@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 
 export const useFormStore = defineStore('form', {
   state: () => ({
+    admissionTeacherId: '',
     formData: {
       name: '',
       gender: 'male',
@@ -43,6 +44,11 @@ export const useFormStore = defineStore('form', {
     submitForm() {
       this.isSubmitted = true
       // 这里可以添加提交到服务器的逻辑
+    },
+    
+    // 更新招生老师ID
+    updateAdmissionTeacherId(id) {
+      this.admissionTeacherId = id
     },
     
     // 重置表单

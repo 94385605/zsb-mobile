@@ -212,22 +212,6 @@
           :rules="[{ required: true, message: '请选择服务选项' }]"
           @click="showServiceOptions = true"
         />
-
-        <!-- 所属招生老师 -->
-        <van-field
-          v-model="formData.admissionTeacher"
-          name="admissionTeacher"
-          label="所属招生老师"
-          placeholder="请输入招生老师姓名"
-        />
-
-        <!-- 教务老师 -->
-        <van-field
-          v-model="formData.educationalTeacher"
-          name="educationalTeacher"
-          label="教务老师"
-          placeholder="请输入教务老师姓名"
-        />
       </van-cell-group>
 
       <!-- 添加底部内边距，防止内容被固定按钮遮挡 -->
@@ -447,8 +431,14 @@ onMounted(() => {
   formStore.$patch({
     isSubmitted: false,
   })
+  
+  // 从路由参数中获取并存储userId到store
+  if (route.query.userId) {
+    formStore.updateAdmissionTeacherId(route.query.userId)
+  }
+  
   handleSelectionResult()
-  // pinia-plugin-persistedstate 会自动从 localStorage 恢复状态
+  // pinita-plugin-persistedstate 会自动从 localStorage 恢复状态
 })
 
 // 监听路由变化，处理从选择页面返回的情况
@@ -485,7 +475,14 @@ watch(
 // 表单提交
 const onSubmit = async (values) => {
   try {
-    const response = await submitEnrollForm(values)
+    // 创建提交数据，使用store中的用户ID
+    const submitData = {
+      ...values,
+      enrollmentTeacherId: formStore.admissionTeacherId, // 所属招生老师ID
+      academicTeacherId: null // 教务老师ID设为null
+    }
+    
+    const response = await submitEnrollForm(submitData)
     if (response.data.code === 200) {
       formStore.submitForm()
       showSuccessToast('提交成功')
