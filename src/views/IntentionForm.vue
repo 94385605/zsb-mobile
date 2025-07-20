@@ -71,8 +71,8 @@
               v-model="formData.studyType"
               direction="horizontal"
             >
-              <van-radio name="training">参培</van-radio>
-              <van-radio name="selfStudy">自学</van-radio>
+              <van-radio name="参培">参培</van-radio>
+              <van-radio name="自学">自学</van-radio>
             </van-radio-group>
           </template>
         </van-field>
@@ -128,8 +128,8 @@ const generateMockData = () => ({
   name: '张三',
   phone: '13800138000',
   className: '计算机应用技术2023级1班',
-  targetSchoolType: 'public',
-  studyType: 'training',
+  targetSchoolType: '公办',
+  studyType: '参培',
   counselorName: '李老师',
   wantedMaterials: '需要近三年的专升本考试真题和模拟题，以及专业课的复习资料。',
 })
@@ -138,10 +138,9 @@ const showSchoolTypePicker = ref(false)
 
 // 目标院校性质选项
 const schoolTypeOptions = [
-  { text: '公办', value: 'public' },
-  { text: '民办', value: 'private' },
-  { text: '独立学院', value: 'independent' },
-  { text: '其他', value: 'other' },
+  { text: '公办', value: '公办' },
+  { text: '民办', value: '民办' },
+  { text: '其他', value: '其他' },
 ]
 
 const formData = ref({
@@ -152,7 +151,7 @@ const formData = ref({
   // 学习信息
   className: '',
   targetSchoolType: '',
-  studyType: 'training', // training: 参培, selfStudy: 自学
+  studyType: '参培', // training: 参培, selfStudy: 自学
 
   // 其他信息
   counselorName: '',
@@ -165,15 +164,6 @@ const isSubmitted = ref(false)
 // 组件挂载时加载mock数据
 onMounted(() => {
   // 只有开发环境加载mock数据
-  if (import.meta.env.MODE === 'development') {
-    const mockData = generateMockData()
-    // 将mock数据合并到formData中
-    Object.keys(mockData).forEach((key) => {
-      if (formData.value.hasOwnProperty(key)) {
-        formData.value[key] = mockData[key]
-      }
-    })
-  }
 })
 
 // 选择目标院校性质
