@@ -122,30 +122,6 @@
           label="辅导员姓名"
           placeholder="请输入辅导员姓名"
         />
-
-        <!-- 目标专业1 -->
-        <van-field
-          v-model="formData.targetMajor1"
-          name="targetMajor1"
-          label="目标专业1"
-          placeholder="请选择目标专业1"
-          :rules="[{ required: true, message: '请选择目标专业1' }]"
-          readonly
-          is-link
-          @click="openSelection('major', 'targetMajor1')"
-        />
-
-        <!-- 目标专业2 -->
-        <van-field
-          v-model="formData.targetMajor2"
-          name="targetMajor2"
-          label="目标专业2"
-          placeholder="请选择目标专业2"
-          readonly
-          is-link
-          @click="openSelection('major', 'targetMajor2')"
-        />
-
         <!-- 目标院校1 -->
         <van-field
           v-model="formData.targetSchool1"
@@ -167,6 +143,28 @@
           readonly
           is-link
           @click="openSelection('school', 'targetSchool2')"
+        />
+        <!-- 目标专业1 -->
+        <van-field
+          v-model="formData.targetMajor1"
+          name="targetMajor1"
+          label="目标专业1"
+          placeholder="请选择目标专业1"
+          :rules="[{ required: true, message: '请选择目标专业1' }]"
+          readonly
+          is-link
+          @click="openSelection('major', 'targetMajor1')"
+        />
+
+        <!-- 目标专业2 -->
+        <van-field
+          v-model="formData.targetMajor2"
+          name="targetMajor2"
+          label="目标专业2"
+          placeholder="请选择目标专业2"
+          readonly
+          is-link
+          @click="openSelection('major', 'targetMajor2')"
         />
 
         <!-- 监管方式 -->
@@ -309,23 +307,23 @@ const classTypeOptions = [
 
 // 监管方式选项
 const supervisionOptions = [
-  { text: '严格', value: 'strict' },
-  { text: '一般', value: 'normal' },
-  { text: '不监管', value: 'none' },
+  { text: '严格', value: '严格' },
+  { text: '一般', value: '一般' },
+  { text: '不监管', value: '不监管' },
 ]
 
 // 专业类别选项
 const trainingCategoryOptions = [
-  { text: '艺术类', value: 'art' },
-  { text: '普通类', value: 'normal' },
-  { text: '医学类', value: 'medical' },
+  { text: '艺术类', value: '艺术类' },
+  { text: '普通类', value: '普通类' },
+  { text: '医学类', value: '医学类' },
 ]
 
 // 服务选项列表
 const serviceOptionsList = [
-  { text: '单词打卡', value: 'word_checkin' },
-  { text: '单词默写', value: 'word_dictation' },
-  { text: '背诵线下进行', value: 'recitation_offline' },
+  { text: '单词打卡', value: '单词打卡' },
+  { text: '单词默写', value: '单词默写' },
+  { text: '背诵线下进行', value: '背诵线下进行' },
 ]
 
 // 控制选择器显示/隐藏
@@ -431,12 +429,12 @@ onMounted(() => {
   formStore.$patch({
     isSubmitted: false,
   })
-  
+
   // 从路由参数中获取并存储userId到store
   if (route.query.userId) {
     formStore.updateAdmissionTeacherId(route.query.userId)
   }
-  
+
   handleSelectionResult()
   // pinita-plugin-persistedstate 会自动从 localStorage 恢复状态
 })
@@ -479,9 +477,9 @@ const onSubmit = async (values) => {
     const submitData = {
       ...values,
       enrollmentTeacherId: formStore.admissionTeacherId, // 所属招生老师ID
-      academicTeacherId: null // 教务老师ID设为null
+      academicTeacherId: null, // 教务老师ID设为null
     }
-    
+
     const response = await submitEnrollForm(submitData)
     if (response.data.code === 200) {
       formStore.submitForm()
